@@ -457,7 +457,15 @@
     .hero-stats { order: 6; gap: 1.25rem; margin-bottom: 0; }
     .stat-num { font-size: 1.7rem; }
     .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero-slideshow {
+      top: 0; right: 0; bottom: auto; left: 0;
+      height: auto; aspect-ratio: 4 / 3;
+      background: var(--black);
+    }
+    .hero-slide { object-fit: cover; object-position: center center; }
     .jobs-grid { grid-template-columns: 1fr 1fr; }
+    .job-card { aspect-ratio: 4 / 3; }
+    .job-card img { object-fit: cover; object-position: center center; }
     .job-card-large { grid-column: span 1; }
     .jobs-grid .job-card:last-child { grid-column: span 2; }
     .form-row { grid-template-columns: 1fr; }
