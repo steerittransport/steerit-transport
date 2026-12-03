@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "steerit-transport",
+  "compatibility_date": "2026-05-14",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    // Only this folder is uploaded, so wrangler config and other repo files are not public.
+    // auto-trailing-slash serves /privacy-policy from privacy-policy.html and
+    // redirects /privacy-policy.html and /privacy-policy/ to /privacy-policy.
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
