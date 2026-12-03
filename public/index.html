@@ -458,11 +458,26 @@
     .stat-num { font-size: 1.7rem; }
     .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
     .hero-slideshow {
+      display: flex; flex-direction: column; gap: 3px;
       top: 0; right: 0; bottom: auto; left: 0;
-      height: auto; aspect-ratio: 4 / 3;
+      height: auto; aspect-ratio: auto;
       background: var(--black);
     }
-    .hero-slide { object-fit: cover; object-position: center center; }
+    .hero-slideshow picture {
+      position: relative; inset: auto;
+      display: none; width: 100%; aspect-ratio: 4 / 3;
+    }
+    .hero-slide {
+      position: relative; inset: auto;
+      display: none; width: 100%; height: auto;
+      aspect-ratio: 4 / 3; opacity: 1;
+      object-fit: cover; object-position: center center;
+    }
+    .hero-slide:not([src]) { visibility: hidden; }
+    .hero-slideshow picture:has(.hero-slide.active),
+    .hero-slideshow picture:has(.hero-slide.pair) { display: block; }
+    .hero-slide.active,
+    .hero-slide.pair { display: block; }
     .jobs-grid { grid-template-columns: 1fr 1fr; }
     .job-card { aspect-ratio: 4 / 3; }
     .job-card img { object-fit: cover; object-position: center center; }
@@ -745,28 +760,58 @@
 
   const slides = document.querySelectorAll('.hero-slide');
   const dotsEl = document.getElementById('dots');
+  const mobileQuery = window.matchMedia('(max-width: 700px)');
   let current = 0;
+  function isMobile() { return mobileQuery.matches; }
+  function stepCount() { return isMobile() ? Math.ceil(slides.length / 2) : slides.length; }
   function loadSlide(img) {
-    if (img && img.dataset.src && !img.getAttribute('src')) img.src = img.dataset.src;
+    if (img && img.dataset.src && !img.getAttribute('src')) {
+      img.loading = 'lazy';
+      img.src = img.dataset.src;
+    }
   }
-  slides.forEach(function(_, i) {
-    const d = document.createElement('div');
-    d.className = 'dot' + (i===0?' active':'');
-    d.addEventListener('click', function() { goTo(i); });
-    dotsEl.appendChild(d);
-  });
+  function buildDots() {
+    dotsEl.replaceChildren();
+    const n = stepCount();
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', function() { goTo(i); });
+      dotsEl.appendChild(d);
+    }
+  }
   function goTo(n) {
-    slides[current].classList.remove('active');
-    dotsEl.children[current].classList.remove('active');
-    current = n;
-    loadSlide(slides[current]);
-    loadSlide(slides[(current + 1) % slides.length]);
-    slides[current].classList.add('active');
-    dotsEl.children[current].classList.add('active');
+    slides.forEach(function(s) { s.classList.remove('active', 'pair'); });
+    const steps = stepCount();
+    current = ((n % steps) + steps) % steps;
+    [...dotsEl.children].forEach(function(d, i) { d.classList.toggle('active', i === current); });
+    if (isMobile()) {
+      const first = slides[current * 2];
+      const second = slides[current * 2 + 1];
+      if (first) { first.classList.add('active'); loadSlide(first); }
+      if (second) { second.classList.add('pair'); loadSlide(second); }
+    } else {
+      slides[current].classList.add('active');
+      loadSlide(slides[current]);
+      loadSlide(slides[(current + 1) % slides.length]);
+    }
   }
-  setInterval(function() { goTo((current+1) % slides.length); }, 4500);
+  buildDots();
+  if (isMobile() && slides[1]) {
+    slides[1].classList.add('pair');
+    slides[1].loading = 'lazy';
+    loadSlide(slides[1]);
+  }
+  setInterval(function() { goTo(current + 1); }, 4500);
   window.addEventListener('load', function() {
-    setTimeout(function() { loadSlide(slides[1]); }, 2500);
+    setTimeout(function() {
+      if (!isMobile() && slides[1]) loadSlide(slides[1]);
+    }, 2500);
+  });
+  mobileQuery.addEventListener('change', function() {
+    current = 0;
+    buildDots();
+    goTo(0);
   });
 
   if (window.location.search.includes('submitted=1')) {
